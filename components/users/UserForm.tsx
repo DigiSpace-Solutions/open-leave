@@ -354,7 +354,7 @@ function FormFields({
           <SelectContent>
             <SelectItem value="user">Employee</SelectItem>
             <SelectItem value="approver">Manager · approves leave</SelectItem>
-            <SelectItem value="viewer">Accounts / payroll · read-only reports</SelectItem>
+            <SelectItem value="viewer">Accounts / payroll · reports and leave balances</SelectItem>
             <SelectItem value="admin">Admin · full access</SelectItem>
           </SelectContent>
         </Select>

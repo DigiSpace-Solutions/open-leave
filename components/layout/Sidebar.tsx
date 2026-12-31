@@ -116,6 +116,14 @@ export function Sidebar({ profile, unreadCount = 0, onSignOut }: SidebarProps) {
       </nav>
 
       <div className="border-t border-border p-3">
+        <button
+          type="button"
+          onClick={() => setPasswordDialogOpen(true)}
+          className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground/75 transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <KeyRound className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          Change password
+        </button>
         <div className="flex items-center gap-3 rounded-lg px-2 py-2">
           <Avatar className="h-9 w-9">
             <AvatarImage src={profile?.avatar_url ?? undefined} />
@@ -127,14 +135,6 @@ export function Sidebar({ profile, unreadCount = 0, onSignOut }: SidebarProps) {
             <p className="truncate text-sm font-medium text-foreground">{profile?.full_name}</p>
             <p className="truncate text-xs text-muted-foreground">{profile?.role ? ROLE_LABELS[profile.role] : null}</p>
           </div>
-          <button
-            onClick={() => setPasswordDialogOpen(true)}
-            className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="Change password"
-            title="Change password"
-          >
-            <KeyRound className="h-4 w-4" />
-          </button>
           <button
             onClick={onSignOut}
             className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"

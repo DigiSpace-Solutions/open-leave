@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useHolidays, useCreateHoliday, useDeleteHoliday, useSyncHolidays } from '@/lib/hooks/use-holidays'
 import { useAuth } from '@/lib/hooks/use-auth'
-import { COUNTRIES } from '@/lib/countries'
+import { AU_STATES, COUNTRIES } from '@/lib/countries'
 import { ShutdownSection } from '@/components/holidays/ShutdownSection'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,7 +33,9 @@ export default function HolidaysPage() {
   const [showSyncDialog, setShowSyncDialog] = useState(false)
   const [addForm, setAddForm] = useState({ name: '', date: '', description: '' })
   const [syncCountry, setSyncCountry] = useState('AU')
-  const [syncYear, setSyncYear] = useState(new Date().getFullYear())
+  const [syncState, setSyncState] = useState('AU-NSW')
+  // In December people are importing next year's list
+  const [syncYear, setSyncYear] = useState(() => new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0))
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
 
   // Admins and accounts manage holidays and company shutdowns
@@ -57,7 +59,11 @@ export default function HolidaysPage() {
   }
 
   async function handleSync() {
-    await syncHolidays.mutateAsync({ countryCode: syncCountry, year: syncYear })
+    await syncHolidays.mutateAsync({
+      countryCode: syncCountry,
+      year: syncYear,
+      region: syncCountry === 'AU' ? syncState : undefined,
+    })
     setShowSyncDialog(false)
   }
 
@@ -183,6 +189,22 @@ export default function HolidaysPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            {syncCountry === 'AU' && (
+              <div className="space-y-1.5">
+                <Label htmlFor="h-state">State or territory</Label>
+                <Select value={syncState} onValueChange={setSyncState}>
+                  <SelectTrigger id="h-state">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AU_STATES.map((s) => (
+                      <SelectItem key={s.code} value={s.code}>{s.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <Label htmlFor="h-year">Year</Label>

@@ -7,18 +7,16 @@ import type { PublicHoliday } from '@/lib/types'
 
 const supabase = createClient()
 
+/** One year's holidays or, without a year, everything from the start of this year onwards. */
 export function useHolidays(year?: number) {
-  const y = year ?? new Date().getFullYear()
+  const from = year ?? new Date().getFullYear()
 
   return useQuery({
-    queryKey: ['holidays', y],
+    queryKey: ['holidays', from, year ? 'year' : 'onwards'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('public_holidays')
-        .select('*')
-        .gte('date', `${y}-01-01`)
-        .lte('date', `${y}-12-31`)
-        .order('date')
+      let query = supabase.from('public_holidays').select('*').gte('date', `${from}-01-01`).order('date')
+      if (year) query = query.lte('date', `${year}-12-31`)
+      const { data, error } = await query
 
       if (error) throw error
       return data as PublicHoliday[]
@@ -72,11 +70,11 @@ export function useSyncHolidays() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ countryCode, year }: { countryCode: string; year: number }) => {
+    mutationFn: async ({ countryCode, year, region }: { countryCode: string; year: number; region?: string }) => {
       const res = await fetch('/api/holidays/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ countryCode, year }),
+        body: JSON.stringify({ countryCode, year, region }),
       })
 
       const data = await res.json()

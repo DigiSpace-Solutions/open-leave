@@ -11,7 +11,9 @@ export async function loginAction(email: string, password: string) {
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
   if (error) {
-    return { error: error.message }
+    return {
+      error: error.code === 'user_banned' ? 'Your account has been deactivated. Ask your admin for help.' : error.message,
+    }
   }
 
   return { success: true }

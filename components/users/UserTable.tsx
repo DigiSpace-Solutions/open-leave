@@ -7,10 +7,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { UserForm } from './UserForm'
+import { LeaveBalancesDialog } from './LeaveBalancesDialog'
+import { ResetPasswordDialog } from './ResetPasswordDialog'
 import { useDeactivateUser } from '@/lib/hooks/use-users'
 import { getInitials, formatDate } from '@/lib/utils'
 import type { Profile } from '@/lib/types'
-import { MoreHorizontal, Pencil, UserCheck, UserX } from 'lucide-react'
+import { CalendarDays, KeyRound, MoreHorizontal, Pencil, UserCheck, UserX } from 'lucide-react'
 
 export const ROLE_LABELS: Record<string, string> = {
   admin: 'Admin',
@@ -22,11 +24,15 @@ export const ROLE_LABELS: Record<string, string> = {
 interface UserTableProps {
   users: Profile[]
   loading?: boolean
-  readOnly?: boolean
+  /** Accounts: can manage other people's leave balances, but not their profiles */
+  balancesOnly?: boolean
+  currentUserId?: string
 }
 
-export function UserTable({ users, loading, readOnly }: UserTableProps) {
+export function UserTable({ users, loading, balancesOnly, currentUserId }: UserTableProps) {
   const [editUser, setEditUser] = useState<Profile | null>(null)
+  const [balancesUser, setBalancesUser] = useState<Profile | null>(null)
+  const [passwordUser, setPasswordUser] = useState<Profile | null>(null)
   const deactivate = useDeactivateUser()
 
   if (loading) {
@@ -61,7 +67,7 @@ export function UserTable({ users, loading, readOnly }: UserTableProps) {
               <TableHead className="hidden md:table-cell">Department</TableHead>
               <TableHead className="hidden md:table-cell">Manager</TableHead>
               <TableHead className="hidden lg:table-cell">Joined</TableHead>
-              {!readOnly && <TableHead className="w-12" />}
+              <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -98,8 +104,8 @@ export function UserTable({ users, loading, readOnly }: UserTableProps) {
                 <TableCell className="hidden text-sm text-muted-foreground lg:table-cell">
                   {formatDate(user.created_at, 'd MMM yyyy')}
                 </TableCell>
-                {!readOnly && (
-                  <TableCell>
+                <TableCell>
+                  {!(balancesOnly && user.id === currentUserId) && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Actions for ${user.full_name}`}>
@@ -107,24 +113,40 @@ export function UserTable({ users, loading, readOnly }: UserTableProps) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => setEditUser(user)}>
-                          <Pencil className="h-4 w-4" />
-                          Edit
+                        <DropdownMenuItem onClick={() => setBalancesUser(user)}>
+                          <CalendarDays className="h-4 w-4" />
+                          Leave balances
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => deactivate.mutate({ id: user.id, is_active: !user.is_active })}
-                          className={user.is_active ? 'text-destructive focus:text-destructive' : ''}
-                        >
-                          {user.is_active ? (
-                            <><UserX className="h-4 w-4" />Deactivate</>
-                          ) : (
-                            <><UserCheck className="h-4 w-4" />Activate</>
-                          )}
-                        </DropdownMenuItem>
+                        {!balancesOnly && (
+                          <>
+                            <DropdownMenuItem onClick={() => setEditUser(user)}>
+                              <Pencil className="h-4 w-4" />
+                              Edit
+                            </DropdownMenuItem>
+                            {user.id !== currentUserId && (
+                              <DropdownMenuItem onClick={() => setPasswordUser(user)}>
+                                <KeyRound className="h-4 w-4" />
+                                Reset password
+                              </DropdownMenuItem>
+                            )}
+                            {user.id !== currentUserId && (
+                              <DropdownMenuItem
+                                onClick={() => deactivate.mutate({ id: user.id, is_active: !user.is_active })}
+                                className={user.is_active ? 'text-destructive focus:text-destructive' : ''}
+                              >
+                                {user.is_active ? (
+                                  <><UserX className="h-4 w-4" />Deactivate</>
+                                ) : (
+                                  <><UserCheck className="h-4 w-4" />Activate</>
+                                )}
+                              </DropdownMenuItem>
+                            )}
+                          </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
-                  </TableCell>
-                )}
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -137,6 +159,14 @@ export function UserTable({ users, loading, readOnly }: UserTableProps) {
         onClose={() => setEditUser(null)}
         editUser={editUser}
       />
+
+      {passwordUser && (
+        <ResetPasswordDialog key={passwordUser.id} user={passwordUser} onClose={() => setPasswordUser(null)} />
+      )}
+
+      {balancesUser && (
+        <LeaveBalancesDialog key={balancesUser.id} user={balancesUser} onClose={() => setBalancesUser(null)} />
+      )}
     </>
   )
 }
