@@ -267,6 +267,32 @@ export function useAllBalances(year: number, userId?: string) {
   })
 }
 
+export function useSetLeaveAllowances() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (input: {
+      userId: string
+      year: number
+      allowances: { leave_type_id: string; total_days: number }[]
+    }) => {
+      const { error } = await supabase.rpc('set_leave_allowances', {
+        _user_id: input.userId,
+        _year: input.year,
+        _allowances: input.allowances,
+      })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['balances'] })
+      toast.success('Leave balances updated')
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to update leave balances')
+    },
+  })
+}
+
 export function useCancelLeave() {
   const queryClient = useQueryClient()
 

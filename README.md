@@ -8,11 +8,11 @@ A full-stack leave management web application built with Next.js 16 (App Router)
 - **Leave requests**: Apply, view, cancel
 - **Approval workflow**: Approve/decline with notes
 - **Real-time notifications**: Instant updates via Supabase Realtime
-- **Leave balance tracking**: Auto-calculated per leave type
+- **Leave balance tracking**: Auto-calculated per leave type; admins and accounts can adjust each person's allowance
 - **Team visibility**: See who's on leave
 - **Public holidays**: Shared calendar
 - **Leave types management**: Configurable by admin
-- **User management**: Admin can create and manage users
+- **User management**: Admin can create and manage users, and reset their passwords
 
 ## Getting Started
 

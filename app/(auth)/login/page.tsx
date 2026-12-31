@@ -97,7 +97,7 @@ export default function LoginPage() {
         </Button>
       </form>
       <p className="text-center text-xs text-muted-foreground">
-        Trouble signing in? Ask your admin to reset your access.
+        Forgot your password? Ask your admin to reset it.
       </p>
     </div>
   )

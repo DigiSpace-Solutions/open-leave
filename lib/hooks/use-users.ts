@@ -126,6 +126,25 @@ export function useCreateUser() {
   })
 }
 
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async ({ id, password }: { id: string; password: string }) => {
+      const response = await fetch(`/api/users/${id}/password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+      if (!response.ok) {
+        const json = await response.json().catch(() => null)
+        throw new Error(json?.message || 'Failed to reset password')
+      }
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to reset password')
+    },
+  })
+}
+
 export function useUserApprovers(userId?: string) {
   return useQuery({
     queryKey: ['user-approvers', userId],

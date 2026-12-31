@@ -22,7 +22,7 @@ export default function UsersPage() {
     redirect('/dashboard')
   }
 
-  const isReadOnly = profile?.role === 'viewer'
+  const isAccounts = profile?.role === 'viewer'
 
   const filtered = users.filter((u) => {
     const matchesSearch =
@@ -63,7 +63,7 @@ export default function UsersPage() {
             ? `${users.length} ${users.length === 1 ? 'person' : 'people'}`
             : `${filtered.length} of ${users.length}`}
         </p>
-        {!isReadOnly && (
+        {!isAccounts && (
           <Button onClick={() => setShowCreateForm(true)}>
             <UserPlus className="h-4 w-4" aria-hidden="true" />
             Add person
@@ -71,7 +71,7 @@ export default function UsersPage() {
         )}
       </div>
 
-      <UserTable users={filtered} loading={isLoading} readOnly={isReadOnly} />
+      <UserTable users={filtered} loading={isLoading} balancesOnly={isAccounts} currentUserId={profile?.id} />
 
       <UserForm key={String(showCreateForm)} open={showCreateForm} onClose={() => setShowCreateForm(false)} />
     </div>
